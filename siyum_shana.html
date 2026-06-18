@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>סיכום שנה 🎓</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Heebo', sans-serif;
+    background: #1a1a2e;
+    color: #fff;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* floating confetti blobs */
+  .blobs {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    overflow: hidden;
+  }
+  .blob {
+    position: absolute;
+    border-radius: 50%;
+    opacity: 0.15;
+    animation: float 8s ease-in-out infinite;
+  }
+  .blob:nth-child(1) { width:320px; height:320px; background:#FF6B6B; top:-80px; right:-80px; animation-delay:0s; }
+  .blob:nth-child(2) { width:260px; height:260px; background:#FFD93D; top:40%; left:-60px; animation-delay:2s; }
+  .blob:nth-child(3) { width:200px; height:200px; background:#6BCB77; bottom:-60px; right:20%; animation-delay:4s; }
+  .blob:nth-child(4) { width:180px; height:180px; background:#4D96FF; bottom:10%; left:10%; animation-delay:1s; }
+
+  @keyframes float {
+    0%,100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-30px) scale(1.05); }
+  }
+
+  /* hero */
+  .hero {
+    position: relative; z-index: 1;
+    text-align: center;
+    padding: 2.5rem 1rem 1rem;
+  }
+  .hero-emoji { font-size: 4rem; display: block; animation: bounce 2s infinite; }
+  @keyframes bounce {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+  }
+  .hero h1 {
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 900;
+    background: linear-gradient(135deg, #FFD93D, #FF6B6B, #4D96FF);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.2;
+    margin: 0.3rem 0;
+  }
+  .hero p { font-size: 1rem; color: rgba(255,255,255,0.6); margin-top: 0.5rem; }
+
+  /* tabs */
+  .tabs {
+    position: relative; z-index: 1;
+    display: flex; justify-content: center; gap: 12px;
+    margin: 1.5rem 1rem 0;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    padding: 0.55rem 1.4rem;
+    border-radius: 999px;
+    border: 2px solid rgba(255,255,255,0.2);
+    background: rgba(255,255,255,0.07);
+    color: rgba(255,255,255,0.7);
+    font-family: 'Heebo', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.25s;
+  }
+  .tab-btn:hover { background: rgba(255,255,255,0.15); color: #fff; }
+  .tab-btn.active {
+    background: #FFD93D;
+    border-color: #FFD93D;
+    color: #1a1a2e;
+  }
+
+  /* sections */
+  .section { display: none; }
+  .section.visible { display: block; }
+
+  /* trivia */
+  .trivia-wrap {
+    position: relative; z-index: 1;
+    max-width: 820px;
+    margin: 1.5rem auto;
+    padding: 0 1rem;
+  }
+  .trivia-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 14px;
+  }
+  .trivia-card {
+    background: rgba(255,255,255,0.06);
+    border: 1.5px solid rgba(255,255,255,0.12);
+    border-radius: 18px;
+    padding: 1rem 1.1rem;
+    cursor: pointer;
+    transition: transform 0.2s, background 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .trivia-card:hover { transform: scale(1.03); background: rgba(255,255,255,0.12); }
+  .trivia-card.revealed { background: rgba(255,217,61,0.15); border-color: #FFD93D; }
+  .trivia-card .card-num {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: rgba(255,255,255,0.35);
+    margin-bottom: 6px;
+  }
+  .trivia-card .card-q {
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.4;
+    color: #fff;
+  }
+  .trivia-card .reveal-hint {
+    font-size: 0.75rem;
+    color: rgba(255,255,255,0.3);
+    margin-top: 8px;
+    transition: opacity 0.2s;
+  }
+  .trivia-card.revealed .reveal-hint { opacity: 0; }
+  .trivia-card .boom {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2.5rem;
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+  }
+  .trivia-card.revealed .boom { opacity: 1; }
+
+  /* hot ball */
+  .ball-wrap {
+    position: relative; z-index: 1;
+    max-width: 700px;
+    margin: 1.5rem auto;
+    padding: 0 1rem;
+  }
+  .ball-display {
+    background: rgba(255,255,255,0.06);
+    border: 2px solid rgba(255,255,255,0.15);
+    border-radius: 24px;
+    padding: 2rem 2rem 1.5rem;
+    text-align: center;
+    min-height: 180px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    position: relative;
+  }
+  .ball-emoji { font-size: 2.5rem; }
+  .ball-tag {
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 3px 12px;
+    border-radius: 999px;
+    letter-spacing: 0.05em;
+  }
+  .tag-funny { background: #FFD93D33; color: #FFD93D; border: 1px solid #FFD93D55; }
+  .tag-deep  { background: #4D96FF33; color: #7bb8ff; border: 1px solid #4D96FF55; }
+  .tag-warm  { background: #FF6B6B33; color: #ff9a9a; border: 1px solid #FF6B6B55; }
+  .tag-future{ background: #6BCB7733; color: #93e89d; border: 1px solid #6BCB7755; }
+
+  .ball-question {
+    font-size: clamp(1.1rem, 3vw, 1.5rem);
+    font-weight: 700;
+    line-height: 1.4;
+    color: #fff;
+  }
+  .ball-counter { font-size: 0.8rem; color: rgba(255,255,255,0.35); }
+
+  .ball-controls {
+    display: flex; gap: 12px; justify-content: center;
+    margin-top: 1.2rem; flex-wrap: wrap;
+  }
+  .btn-main {
+    padding: 0.65rem 2rem;
+    border-radius: 999px;
+    border: none;
+    font-family: 'Heebo', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .btn-main:active { transform: scale(0.96); }
+  .btn-next { background: #FFD93D; color: #1a1a2e; }
+  .btn-next:hover { box-shadow: 0 4px 20px #FFD93D66; }
+  .btn-shuffle { background: rgba(255,255,255,0.1); color: #fff; border: 1.5px solid rgba(255,255,255,0.2); }
+  .btn-shuffle:hover { background: rgba(255,255,255,0.18); }
+
+  .ball-progress {
+    height: 4px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 2px;
+    margin-top: 1.5rem;
+    overflow: hidden;
+  }
+  .ball-progress-inner {
+    height: 100%;
+    background: linear-gradient(90deg, #FFD93D, #FF6B6B);
+    border-radius: 2px;
+    transition: width 0.4s ease;
+  }
+
+  /* forfeit popup */
+  .forfeit-box {
+    margin-top: 1rem;
+    background: rgba(255,107,107,0.12);
+    border: 1px solid rgba(255,107,107,0.3);
+    border-radius: 14px;
+    padding: 0.8rem 1rem;
+    text-align: center;
+    font-size: 0.9rem;
+    color: #ff9a9a;
+    display: none;
+  }
+  .forfeit-box.show { display: block; }
+
+  /* footer */
+  footer {
+    position: relative; z-index: 1;
+    text-align: center;
+    padding: 2rem 1rem;
+    font-size: 0.8rem;
+    color: rgba(255,255,255,0.25);
+  }
+</style>
+</head>
+<body>
+
+<div class="blobs">
+  <div class="blob"></div>
+  <div class="blob"></div>
+  <div class="blob"></div>
+  <div class="blob"></div>
+</div>
+
+<div class="hero">
+  <span class="hero-emoji">🎓</span>
+  <h1>סיכום שנה — י"א</h1>
+  <p>שנה שלמה בכיתה אחת. כמעט שרדנו 💪</p>
+</div>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab('trivia')">🧠 טריוויה פתיחה</button>
+  <button class="tab-btn" onclick="switchTab('ball')">🔥 כדור חם</button>
+</div>
+
+<!-- TRIVIA SECTION -->
+<div class="section visible" id="section-trivia">
+  <div class="trivia-wrap">
+    <div class="trivia-grid" id="trivia-grid"></div>
+  </div>
+</div>
+
+<!-- BALL SECTION -->
+<div class="section" id="section-ball">
+  <div class="ball-wrap">
+    <div class="ball-display">
+      <div class="ball-emoji" id="ball-emoji">🔥</div>
+      <div class="ball-tag tag-funny" id="ball-tag">מצחיק</div>
+      <div class="ball-question" id="ball-question">לחצו "שאלה הבאה" כדי להתחיל!</div>
+      <div class="ball-counter" id="ball-counter">0 / 12</div>
+    </div>
+    <div class="ball-progress">
+      <div class="ball-progress-inner" id="ball-progress" style="width:0%"></div>
+    </div>
+    <div class="ball-controls">
+      <button class="btn-main btn-next" onclick="nextQuestion()">🎲 שאלה הבאה</button>
+      <button class="btn-main btn-shuffle" onclick="showForfeit()">😬 פורפיט!</button>
+    </div>
+    <div class="forfeit-box" id="forfeit-box">
+      <strong>פורפיט!</strong> 👇<br>
+      <span id="forfeit-text"></span>
+    </div>
+  </div>
+</div>
+
+<footer>הכינה המורה לכיתה י"א | סיכום שנה תשפ"ו</footer>
+
+<script>
+const triviaQs = [
+  { q: "מי הגיע ראשון לבית הספר ב-1 בספטמבר?", emoji: "🏃" },
+  { q: "מי תמיד שכח את הציוד?", emoji: "😅" },
+  { q: "איזה יום היה הכי כאוטי השנה?", emoji: "🌀" },
+  { q: "מי שאל הכי הרבה פעמים 'מתי נגמר השיעור?'", emoji: "⏰" },
+  { q: "איזה אוכל הכי הרבה נאכל בכיתה השנה?", emoji: "🍕" },
+  { q: "מה הייתה הסיטואציה הכי מצחיקה שקרתה?", emoji: "🤣" },
+  { q: "מי הביא את החדשות הכי מדהימות השנה?", emoji: "📰" },
+];
+
+const ballQs = [
+  { q: "אם השנה הייתה סרט — מה הז'אנר שלה?", tag: "מצחיק", tagClass: "tag-funny", emoji: "🎬" },
+  { q: "מה למדת על עצמך השנה שלא ידעת לפני?", tag: "מחשבה", tagClass: "tag-deep", emoji: "🧠" },
+  { q: "מה הרגע שהכי תזכור מהשנה הזאת?", tag: "חם", tagClass: "tag-warm", emoji: "❤️" },
+  { q: "מה אתה לוקח איתך לי\"א?", tag: "עתיד", tagClass: "tag-future", emoji: "🚀" },
+  { q: "אם הייתה אמוג'י אחת שמייצגת את כיתתנו — מה היא?", tag: "מצחיק", tagClass: "tag-funny", emoji: "😂" },
+  { q: "מה השאיר אותך ער בלילה מהבגרויות?", tag: "מחשבה", tagClass: "tag-deep", emoji: "😨" },
+  { q: "מה אתה משאיר מאחור ולא לוקח לשנה הבאה?", tag: "חם", tagClass: "tag-warm", emoji: "🗑️" },
+  { q: "משפט אחד שאתה רוצה שייזכרו בך בכיתה הזאת", tag: "חם", tagClass: "tag-warm", emoji: "💬" },
+  { q: "מה ה\"כותרת\" שהיית כותב לשנה הזאת בעיתון?", tag: "מצחיק", tagClass: "tag-funny", emoji: "📰" },
+  { q: "מה דבר אחד שאתה גאה בו מהשנה?", tag: "מחשבה", tagClass: "tag-deep", emoji: "🏆" },
+  { q: "תגיד משהו טוב על מי שיושב משמאלך", tag: "חם", tagClass: "tag-warm", emoji: "🤝" },
+  { q: "מה הדבר הראשון שתעשה בקיץ?", tag: "עתיד", tagClass: "tag-future", emoji: "☀️" },
+];
+
+const forfeits = [
+  "שר 5 שניות של שיר שאתה אוהב 🎤",
+  "עושה פנים של מישהו בכיתה — שאר הכיתה מנחשת 🎭",
+  "אומר מחמאה לכל אחד בשורה שלך 💐",
+  "מחקה את המורה 30 שניות 😄",
+  "עושה 3 קפיצות ואומר 'אני מוכן לי\"א!' 🐸",
+  "אומר 3 מילים שמתארות את כיתת החינוך 🎯",
+  "שר 'יום הולדת שמח' לכיתה כולה 🎂",
+];
+
+// Build trivia grid
+const grid = document.getElementById('trivia-grid');
+triviaQs.forEach((item, i) => {
+  const card = document.createElement('div');
+  card.className = 'trivia-card';
+  card.innerHTML = `
+    <div class="card-num">שאלה ${i+1}</div>
+    <div class="card-q">${item.q}</div>
+    <div class="reveal-hint">לחץ לדגש ✨</div>
+    <div class="boom">${item.emoji}</div>
+  `;
+  card.onclick = () => card.classList.toggle('revealed');
+  grid.appendChild(card);
+});
+
+// Ball logic
+let ballOrder = [...Array(ballQs.length).keys()];
+let ballIdx = 0;
+let asked = 0;
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+}
+shuffle(ballOrder);
+
+function nextQuestion() {
+  if (asked >= ballQs.length) {
+    asked = 0;
+    ballIdx = 0;
+    shuffle(ballOrder);
+  }
+  const q = ballQs[ballOrder[ballIdx]];
+  ballIdx++;
+  asked++;
+  document.getElementById('ball-emoji').textContent = q.emoji;
+  document.getElementById('ball-question').textContent = q.q;
+  const tagEl = document.getElementById('ball-tag');
+  tagEl.textContent = q.tag;
+  tagEl.className = 'ball-tag ' + q.tagClass;
+  document.getElementById('ball-counter').textContent = `${asked} / ${ballQs.length}`;
+  document.getElementById('ball-progress').style.width = (asked / ballQs.length * 100) + '%';
+  document.getElementById('forfeit-box').classList.remove('show');
+}
+
+function showForfeit() {
+  const f = forfeits[Math.floor(Math.random() * forfeits.length)];
+  document.getElementById('forfeit-text').textContent = f;
+  document.getElementById('forfeit-box').classList.add('show');
+}
+
+function switchTab(name) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('visible'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('section-' + name).classList.add('visible');
+  event.target.classList.add('active');
+}
+</script>
+</body>
+</html>
